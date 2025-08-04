@@ -6,6 +6,7 @@ import useUserContext from "../../Context/useUserContext";
 import { Input, Modal, Typography } from "antd";
 import { getCryptoIcon } from "../../helper/helper";
 import { SearchOutlined } from "@mui/icons-material";
+import axiosMain from "../../http/axios/axios_main";
 
 export const SelectTokenModal = ({
   isOpen,
@@ -20,6 +21,9 @@ export const SelectTokenModal = ({
   const { isLoading: tokenLoading, tokenData } = useSelector(
     (state) => state.token
   );
+  
+  // Add local state for tokens if needed
+  const [localTokenData, setLocalTokenData] = useState([]);
   const dispatch = useDispatch();
   const [search, setSearch] = useState("");
   const [recentToken, setRecentToken] = useState(() => {
@@ -99,6 +103,36 @@ export const SelectTokenModal = ({
       }
     }
   }, [isOpen]);
+
+  // Fallback: Fetch tokens directly if Redux state is empty
+  useEffect(() => {
+    const fetchTokensDirectly = async () => {
+      if (isOpen && (!tokenData || tokenData.length === 0)) {
+        try {
+          const response = await axiosMain.get('/api/v1/token/get-token-to-display');
+          if (response.data && response.data.isSuccess && response.data.data) {
+            const tokens = response.data.data.map((token) => ({
+              _id: token.address,
+              name: token.data.name,
+              symbol: token.data.symbol,
+              address: token.address,
+              img: token.data.uri,
+              image: token.data.uri,
+              decimals: token.data.decimals,
+              chain: token.data.chain,
+              chainId: token.data.chainId,
+              ticker: token.data.symbol
+            }));
+            setLocalTokenData(tokens);
+          }
+        } catch (error) {
+          console.error('Error fetching tokens directly:', error);
+        }
+      }
+    };
+
+    fetchTokensDirectly();
+  }, [isOpen, tokenData]);
   return (
     <Modal
       open={isOpen}
@@ -161,9 +195,11 @@ export const SelectTokenModal = ({
                   </Typography.Text>
                   {recentToken
                     ?.filter(
-                      (item) =>
-                        item._id ===
-                        tokenData?.find((t) => t._id === item._id)?._id
+                      (item) => {
+                        const availableTokens = tokenData || localTokenData;
+                        const foundToken = availableTokens?.find((t) => t._id === item._id);
+                        return foundToken && (!selectedChain || foundToken.chain === selectedChain);
+                      }
                     )
                     ?.map((token, index) => {
                       if (token._id === tokenOne?._id) {
@@ -176,7 +212,8 @@ export const SelectTokenModal = ({
                           }`}
                           key={index}
                           onClick={() => {
-                            const newTok = tokenData.find(
+                            const availableTokens = tokenData || localTokenData;
+                            const newTok = availableTokens.find(
                               (item) => item._id === token._id
                             );
                             onSelectToken(newTok);
@@ -216,7 +253,7 @@ export const SelectTokenModal = ({
             ></div>
           ) : (
             <>
-              {tokenData?.length > 0 ? (
+              {(tokenData?.length > 0 || localTokenData?.length > 0) ? (
                 <div className="token-section">
                   <Typography.Text
                     className={`token-sectionHead ${
@@ -225,10 +262,13 @@ export const SelectTokenModal = ({
                   >
                     Tokens
                   </Typography.Text>
-                  {tokenData?.map((token, index) => (
+                  {(tokenData || localTokenData)?.filter(token => 
+                    !selectedChain || token.chain === selectedChain
+                  )?.map((token, index) => (
                     <div
                       onClick={() => {
-                        const newTok = tokenData.find(
+                        const availableTokens = tokenData || localTokenData;
+                        const newTok = availableTokens.find(
                           (item) => item._id === token._id
                         );
 

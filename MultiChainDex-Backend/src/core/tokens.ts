@@ -1,5 +1,5 @@
 const tokens = [
-    // Sepolia Tokens
+    // Sepolia Tokens (Chain ID: 11155111)
     {
         address: '0x7d42a5f6D1Ea6F91a6b7D689cd6728ac5d156f2f',
         data: {
@@ -7,7 +7,8 @@ const tokens = [
             symbol: 'USDC',
             uri: 'https://raw.githubusercontent.com/Tushar-ba/metadata/main/usd-coin-usdc-logo.png',
             decimals: 18,
-            chain: "Sepolia"
+            chain: "Sepolia",
+            chainId: 11155111
         }
     },
     {
@@ -17,10 +18,11 @@ const tokens = [
             symbol: 'ETH',
             uri: 'https://raw.githubusercontent.com/Tushar-ba/metadata/refs/heads/main/Ethereum-Logo-PNG-Free-Image.png',
             decimals: 18,
-            chain: "Sepolia"
+            chain: "Sepolia",
+            chainId: 11155111
         }
     },
-    // Polygon Amoy Tokens
+    // Polygon Amoy Tokens (Chain ID: 80002)
     {
         address: '0x7d42a5f6D1Ea6F91a6b7D689cd6728ac5d156f2f',
         data: {
@@ -28,7 +30,8 @@ const tokens = [
             symbol: 'USDC',
             uri: 'https://raw.githubusercontent.com/Tushar-ba/metadata/main/usd-coin-usdc-logo.png',
             decimals: 18,
-            chain: "Polygon Amoy"
+            chain: "Polygon Amoy",
+            chainId: 80002
         }
     },
     {
@@ -38,10 +41,11 @@ const tokens = [
             symbol: 'MATIC',
             uri: 'https://raw.githubusercontent.com/Tushar-ba/metadata/refs/heads/main/polygon-matic-logo.png',
             decimals: 18,
-            chain: "Polygon Amoy"
+            chain: "Polygon Amoy",
+            chainId: 80002
         }
     },
-    // Arbitrum Sepolia Tokens
+    // Arbitrum Sepolia Tokens (Chain ID: 421614)
     {
         address: '0x7d42a5f6D1Ea6F91a6b7D689cd6728ac5d156f2f',
         data: {
@@ -49,7 +53,8 @@ const tokens = [
             symbol: 'USDC',
             uri: 'https://raw.githubusercontent.com/Tushar-ba/metadata/main/usd-coin-usdc-logo.png',
             decimals: 18,
-            chain: "Arbitrum Sepolia"
+            chain: "Arbitrum Sepolia",
+            chainId: 421614
         }
     },
     {
@@ -59,7 +64,8 @@ const tokens = [
             symbol: 'ARB',
             uri: 'https://raw.githubusercontent.com/Tushar-ba/metadata/refs/heads/main/arbitrum-arb-logo.png',
             decimals: 18,
-            chain: "Arbitrum Sepolia"
+            chain: "Arbitrum Sepolia",
+            chainId: 421614
         }
     },
     {
@@ -69,7 +75,8 @@ const tokens = [
             symbol: 'ETH',
             uri: 'https://raw.githubusercontent.com/Tushar-ba/metadata/refs/heads/main/Ethereum-Logo-PNG-Free-Image.png',
             decimals: 18,
-            chain: "Sepolia"
+            chain: "Sepolia",
+            chainId: 11155111
         }
     },
     {
@@ -79,7 +86,8 @@ const tokens = [
             symbol: 'SOL',
             uri: 'https://raw.githubusercontent.com/Tushar-ba/metadata/refs/heads/main/solana.jpg',
             decimals: 18,
-            chain: "Sepolia"
+            chain: "Sepolia",
+            chainId: 11155111
         }
     },
     {
@@ -89,7 +97,8 @@ const tokens = [
             symbol: 'TRUMP',
             uri: 'https://raw.githubusercontent.com/Tushar-ba/metadata/main/tether-usdt-logo.png',
             decimals: 18,
-            chain: "Sepolia"
+            chain: "Sepolia",
+            chainId: 11155111
         }
     },
     {
@@ -99,7 +108,8 @@ const tokens = [
             symbol: 'DGC',
             uri: 'https://raw.githubusercontent.com/Tushar-ba/metadata/main/dogecoin-doge-logo.png',
             decimals: 18,
-            chain: "Sepolia"
+            chain: "Sepolia",
+            chainId: 11155111
         }
     },
     {
@@ -109,7 +119,8 @@ const tokens = [
             symbol: 'SUI',
             uri: 'https://raw.githubusercontent.com/Tushar-ba/metadata/main/sui-sui-logo.png',
             decimals: 18,
-            chain: "Sepolia"
+            chain: "Sepolia",
+            chainId: 11155111
         }
     }
 ]

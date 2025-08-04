@@ -109,8 +109,10 @@ const AddLiquidityCard = ({
           symbol: token.data.symbol,
           address: token.address,
           img: token.data.uri,
+          image: token.data.uri, // Add image for compatibility
           decimals: token.data.decimals,
           chain: token.data.chain,
+          chainId: token.data.chainId,
           ticker: token.data.symbol
         }));
 
@@ -149,6 +151,12 @@ const AddLiquidityCard = ({
     setSelectedTokenTwo(null);
     setTokenOneAmount(null);
     setTokenTwoAmount(null);
+    
+    // Filter tokens based on selected chain
+    const chainTokens = availableTokens.filter(token => token.chain === chain);
+    if (chainTokens.length === 0) {
+      console.warn(`No tokens found for chain: ${chain}`);
+    }
   };
 
   //get pair address hook using two token address
@@ -572,23 +580,30 @@ const AddLiquidityCard = ({
   const getAmount = async (tkn1, tkn2, amount, setAmount) => {
     setgetAmountLoading(true);
     try {
-      let result = await client.readContract({
-        abi: RouterAbi,
-        address: RouterAddress,
-        functionName: "quote",
-        args: [
-          parseUnits(amount, tkn1?.decimals),
-          tkn1?.address === tokenoneadd ? reserves[0] : reserves[1],
-          tkn1?.address === tokenoneadd ? reserves[1] : reserves[0],
-        ],
-      });
-      setAmount(formatUnits(result, tkn2?.decimals));
-      setgetAmountLoading(false);
-      return result;
-    } catch (err) {
-      setgetAmountLoading(false);
-      console.log(err);
+      if (tkn1 && tkn2 && amount) {
+        const response = await axiosMain.post('/api/v1/token/get-quote', {
+          tokenIn: tkn1.address,
+          tokenOut: tkn2.address,
+          amountIn: parseUnits(amount, tkn1.decimals).toString(),
+          reserves: {
+            reserve0: reserves[0].toString(),
+            reserve1: reserves[1].toString()
+          },
+          tokenInIsToken0: tkn1.address === tokenoneadd
+        });
+
+        if (response.data && response.data.isSuccess) {
+          const result = response.data.data.quote;
+          setAmount(formatUnits(result, tkn2.decimals));
+          return result;
+        }
+      }
       return 0;
+    } catch (err) {
+      console.error("Error getting quote:", err);
+      return 0;
+    } finally {
+      setgetAmountLoading(false);
     }
   };
 
@@ -642,35 +657,31 @@ const AddLiquidityCard = ({
   //get Exchange rate api
   const getExchangeRates = async () => {
     try {
-      // Fetch token1 per token2
-      const result1 = await client.readContract({
-        abi: RouterAbi,
-        address: RouterAddress,
-        functionName: "quote",
-        args: [
-          parseUnits("1", +selectedTokenOne?.decimals),
-          selectedTokenOne?.address === tokenoneadd ? reserves[0] : reserves[1],
-          selectedTokenOne?.address === tokenoneadd ? reserves[1] : reserves[0],
-        ],
+      if (!selectedTokenOne || !selectedTokenTwo || !reserves) return;
+
+      const response = await axiosMain.post('/api/v1/token/get-exchange-rates', {
+        token1: {
+          address: selectedTokenOne.address,
+          decimals: selectedTokenOne.decimals
+        },
+        token2: {
+          address: selectedTokenTwo.address,
+          decimals: selectedTokenTwo.decimals
+        },
+        reserves: {
+          reserve0: reserves[0].toString(),
+          reserve1: reserves[1].toString()
+        },
+        token1IsToken0: selectedTokenOne.address === tokenoneadd
       });
 
-      // Fetch token2 per token1
-      const result2 = await client.readContract({
-        abi: RouterAbi,
-        address: RouterAddress,
-        functionName: "quote",
-        args: [
-          parseUnits("1.0", +selectedTokenTwo?.decimals),
-          selectedTokenTwo?.address === tokenoneadd ? reserves[0] : reserves[1],
-          selectedTokenTwo?.address === tokenoneadd ? reserves[1] : reserves[0],
-        ],
-      });
-      const rate1 = formatUnits(result1, selectedTokenTwo?.decimals);
-      setToken1PerToken2(rate1);
-      const rate2 = formatUnits(result2, selectedTokenOne?.decimals);
-      setToken2PerToken1(rate2);
-    } catch (err) {
-      console.error("Error fetching exchange rates:", err);
+      if (response.data && response.data.isSuccess) {
+        const { token1PerToken2, token2PerToken1 } = response.data.data;
+        setToken1PerToken2(token1PerToken2);
+        setToken2PerToken1(token2PerToken1);
+      }
+    } catch (error) {
+      console.error("Error getting exchange rates:", error);
       setToken1PerToken2(null);
       setToken2PerToken1(null);
     }

@@ -6,7 +6,7 @@ import wallet from "../../assets/images/trust.png";
 import wave from "../../assets/images/wave.png";
 import { Link, useNavigate } from "react-router-dom";
 import useUserContext from "../../Context/useUserContext";
-import { useAccount, useDisconnect } from "wagmi";
+import { useAccount, useDisconnect, useBalance, useReadContract } from "wagmi";
 import { getCryptoIcon } from "../../helper/helper";
 import { useDispatch, useSelector } from "react-redux";
 import { getActivity, liquiTxnStat } from "../../store/actions";
@@ -34,37 +34,36 @@ const SideDrawer = ({ open, onClose }) => {
       setLoading(true);
 
       try {
-        // Debug: Log the base URL being used
-        console.log('Base URL:', axiosMain.defaults.baseURL);
-        console.log('Environment variable:', process.env.REACT_APP_END_POINT_URL);
-        
-        // Fetch tokens from backend API (using proxy)
+        // Get tokens list
         const response = await axiosMain.get('/api/v1/token/get-token-to-display');
         
         if (response.data && response.data.isSuccess && response.data.data) {
-          // Transform the backend data to match the expected format
-          const transformedTokens = response.data.data.map((token) => ({
+          const tokens = response.data.data;
+          
+          // Transform tokens to match the expected format
+          const transformedTokens = tokens.map((token) => ({
             name: token.data.name,
             symbol: token.data.symbol,
             address: token.address,
-            balance: "0.00", // Default balance since we're not getting real balances yet
-            image: token.data.uri, // Use the image URI from backend
+            balance: "0.00", // Default balance - we'll implement balance fetching later
+            image: token.data.uri,
             decimals: token.data.decimals,
-            chain: token.data.chain
+            chain: token.data.chain,
+            chainId: token.data.chainId,
+            _id: token.address, // Add _id for compatibility
+            ticker: token.data.symbol // Add ticker for compatibility
           }));
 
           setTokenBalances(transformedTokens);
-          console.log(transformedTokens);
+          console.log('Transformed tokens:', transformedTokens);
         } else {
           throw new Error("Failed to fetch tokens from backend");
         }
-        
-        setLoading(false);
       } catch (err) {
         console.error("Error fetching tokens:", err.message);
-        setLoading(false);
-        // Fallback to empty array on error
         setTokenBalances([]);
+      } finally {
+        setLoading(false);
       }
     };
 

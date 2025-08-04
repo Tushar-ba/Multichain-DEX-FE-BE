@@ -1,0 +1,172 @@
+PS D:\SoluLabs\MultiChainTokens> npx hardhat run .\scripts\deploy.js --network baseSepolia 
+
+Deploying contracts with the account: 0x49f51e3C94B459677c3B1e611DB3E44d4E6b1D55
+Deploying on network: baseSepolia (chainId: 84532)
+----------------------------------------------------
+
+Deploying USD Coin (USDC)...
+✅ USDC deployed to: 0xE2c7296bdB626c037222F79E95BeD80a53EE0ef2
+
+Deploying Maga (TRUMP)...
+✅ TRUMP deployed to: 0x72B7AA21AB64F9C8Fcb5F7d6323466a13e711fCB
+
+Deploying Wrapped Ether (WETH)...
+✅ WETH deployed to: 0x28eA7FA998336b6F51024d8e242a27eCE50989D3
+
+Deploying Wrapped Solana (SOL)...
+✅ SOL deployed to: 0x7578006fF48f6fFb0913FEf70Edb2378daDD4de3
+
+Deploying Sui (SUI)...
+✅ SUI deployed to: 0xbb5365A4f1E5b7535B3CC8acEDd4095056c42002
+
+Deploying Dogecoin (DOGE)...
+✅ DOGE deployed to: 0x976580a38373878d4faA11266d17303eAA2691f5
+
+----------------------------------------------------
+All tokens deployed successfully! 🎉
+PS D:\SoluLabs\MultiChainTokens> 
+
+
+PS D:\SoluLabs\MultiChainTokens> npx hardhat run .\scripts\deploy.js --network arbitrumSepolia
+
+Deploying contracts with the account: 0x49f51e3C94B459677c3B1e611DB3E44d4E6b1D55
+Deploying on network: arbitrumSepolia (chainId: 421614)
+----------------------------------------------------
+
+Deploying USD Coin (USDC)...
+✅ USDC deployed to: 0xf4A14d30E9db1fE48068205c4d71b37b73c0Eb02
+
+Deploying Maga (TRUMP)...
+✅ TRUMP deployed to: 0x861D72B8ef1A015512035a77143b6a7cF0427cf4
+
+Deploying Wrapped Ether (WETH)...
+✅ WETH deployed to: 0x72DD12D8960495F67D8e589282283d2Bc8e0fDB6
+
+Deploying Wrapped Solana (SOL)...
+✅ SOL deployed to: 0x0db2c54208Df8caa12e62533541a9a9Fd6D48bAF
+
+Deploying Sui (SUI)...
+✅ SUI deployed to: 0xa7c557E76DEcbB3a1D0F4A01b90ed49e2e15905D
+
+Deploying Dogecoin (DOGE)...
+✅ DOGE deployed to: 0x0e6021360bDfb3ccA2e5403062d89600aE280AA9
+
+----------------------------------------------------
+All tokens deployed successfully! 🎉
+PS D:\SoluLabs\MultiChainTokens> 
+
+
+PS D:\SoluLabs\MultiChainTokens> npx hardhat run .\scripts\deploy.js --network avalanche
+
+Deploying contracts with the account: 0x49f51e3C94B459677c3B1e611DB3E44d4E6b1D55
+Deploying on network: avalanche (chainId: 43113)
+----------------------------------------------------
+
+Deploying USD Coin (USDC)...
+✅ USDC deployed to: 0x6eF270de76beaD742E3f82083b8b0EA2C3E45Bd1
+
+Deploying Maga (TRUMP)...
+✅ TRUMP deployed to: 0xC0D63F30c9E187Dd13bdf16b5b1f5d8C0962F410
+
+Deploying Wrapped Ether (WETH)...
+✅ WETH deployed to: 0xb3cf5594b3F12F8fF3dC2C583b3BF08c3Bf6DD76
+
+Deploying Wrapped Solana (SOL)...
+✅ SOL deployed to: 0x17adf641B9192E7655F1A888084C8a6F9124Ec4a
+
+Deploying Sui (SUI)...
+✅ SUI deployed to: 0x0945087D95713c9a723E54E5EF79f99F83E2aF96
+
+Deploying Dogecoin (DOGE)...
+✅ DOGE deployed to: 0x5cC933c9DA24e8627AC6EC5f1b173fB3F7248780
+
+----------------------------------------------------
+All tokens deployed successfully! 🎉
+PS D:\SoluLabs\MultiChainTokens>                                               
+
+PS D:\SoluLabs\MultiChainTokens> npx hardhat run .\scripts\deploy.js --network optimismSepolia
+
+Deploying contracts with the account: 0x49f51e3C94B459677c3B1e611DB3E44d4E6b1D55
+Deploying on network: optimismSepolia (chainId: 11155420)
+----------------------------------------------------
+
+Deploying USD Coin (USDC)...
+✅ USDC deployed to: 0xf1bE638a1f4Cdbba0078256E54920b33D4639517
+
+Deploying Maga (TRUMP)...
+✅ TRUMP deployed to: 0x4bEABeB5464fc05C00D3f96a5C7F627ef882d251
+
+Deploying Wrapped Ether (WETH)...
+✅ WETH deployed to: 0x3bb24b202F287e025Ef69a2666b6531DcdAA6FEA
+
+Deploying Wrapped Solana (SOL)...
+✅ SOL deployed to: 0xa215ED57831d3Ac18Eb878c8D354536dE89DA223
+
+Deploying Sui (SUI)...
+✅ SUI deployed to: 0x42634B27c31dc1235184F32a5D1F086338fB12F0
+
+Deploying Dogecoin (DOGE)...
+✅ DOGE deployed to: 0x0D2839961f851a9c655b6A834B3D95547a45d7db
+
+----------------------------------------------------
+All tokens deployed successfully! 🎉
+PS D:\SoluLabs\MultiChainTokens> 
+
+PS D:\SoluLabs\MultiChainTokens> npx hardhat run .\scripts\deploy.js --network bnbTestnet
+
+Deploying contracts with the account: 0x49f51e3C94B459677c3B1e611DB3E44d4E6b1D55
+Deploying on network: bnbTestnet (chainId: 97)
+----------------------------------------------------
+
+Deploying USD Coin (USDC)...
+✅ USDC deployed to: 0xBB251a43D8e5EAD9a4CAe64E13177268e59b5073
+
+Deploying Maga (TRUMP)...
+✅ TRUMP deployed to: 0x48bd778Caa0a04FC93AF8ab87B391Ed40C335C95
+
+Deploying Wrapped Ether (WETH)...
+✅ WETH deployed to: 0xcEF6B5286eC1d0d2a50d84e2222063424993034D
+
+Deploying Wrapped Solana (SOL)...
+✅ SOL deployed to: 0x9EC9E9e2AcF033Cc75EBd055CFd2367Bb4B1c984
+
+Deploying Sui (SUI)...
+✅ SUI deployed to: 0x87DC2EB8D7D9dE61C8fD6De83eb23331dE133722
+
+Deploying Dogecoin (DOGE)...
+✅ DOGE deployed to: 0x520275aABA38E1403bb7A700eC697a76FB991427
+
+----------------------------------------------------
+All tokens deployed successfully! 🎉
+PS D:\SoluLabs\MultiChainTokens> 
+
+PS D:\SoluLabs\MultiChainTokens> npx hardhat run .\scripts\deploy.js --network polygonAmoy
+
+Deploying contracts with the account: 0x49f51e3C94B459677c3B1e611DB3E44d4E6b1D55
+Deploying on network: polygonAmoy (chainId: 80002)
+----------------------------------------------------
+
+Deploying USD Coin (USDC)...
+✅ USDC deployed to: 0x53d6df2091A22165d89037926A59F81c0AAD33e0
+
+Deploying Maga (TRUMP)...
+✅ TRUMP deployed to: 0xD68fD63DEea890b898AfeCb7A1F4cC28646cC54A
+
+Deploying Wrapped Ether (WETH)...
+✅ WETH deployed to: 0x6645445399582db7C67645b8AD83Bb8877D71f7d
+
+Deploying Wrapped Solana (SOL)...
+✅ SOL deployed to: 0x9Bb3FB3A4df28BcF38B967d16F7c06a447f1AE4A
+
+Deploying Sui (SUI)...
+✅ SUI deployed to: 0x3dC326C8123d1129260f88A5D8E6B1FC281f9500
+
+Deploying Dogecoin (DOGE)...
+✅ DOGE deployed to: 0x1204F716E3431c43ABA28AB442766a1700146c09
+
+----------------------------------------------------
+All tokens deployed successfully! 🎉
+PS D:\SoluLabs\MultiChainTokens> 
+
+
+
