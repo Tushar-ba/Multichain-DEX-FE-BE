@@ -18,6 +18,7 @@ import axiosMain from "../http/axios/axios_main";
 import { liquiTxnStat } from "../store/actions";
 import { useDispatch } from "react-redux";
 import { Alert, Snackbar } from "@mui/material";
+import ChainSelector from "./ChainSelector/ChainSelector";
 
 const Header = React.forwardRef((props, ref) => {
   const [isConnect, setIsconnect] = useState(false);
@@ -257,10 +258,9 @@ const Header = React.forwardRef((props, ref) => {
             Help Center
           </div>
         </Link>
-        {/* <div className="mt-2">
-          <img src={Eth} alt="eth" className="eth" />
-          Polygon Amoy
-        </div> */}
+        <div className="ms-3">
+          <ChainSelector />
+        </div>
         <div className="ms-3">
           <Button
             className="rounded-pill btn-red"

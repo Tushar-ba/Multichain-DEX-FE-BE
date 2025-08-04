@@ -31,6 +31,7 @@ import {
 import { Provider } from "react-redux";
 import UserState from "./Context/UserContext/UserState";
 import { ChainProvider } from "./Context/ChainContext/ChainProvider";
+import { GlobalChainProvider } from "./Context/GlobalChainContext/GlobalChainContext";
 
 const projectId = "8c963e6e044549c04fdc38419fd26a01";
 
@@ -88,7 +89,9 @@ root.render(
           <BrowserRouter>
             <UserState>
               <ChainProvider>
-                <App />
+                <GlobalChainProvider>
+                  <App />
+                </GlobalChainProvider>
               </ChainProvider>
             </UserState>
           </BrowserRouter>

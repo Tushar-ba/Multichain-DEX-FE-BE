@@ -6,6 +6,7 @@ import GetAllTokens from './get-token.controller'
 import socketEmit from './socket-emit'
 import TokensAll from './tokens-all'
 import GetTokens from './get-tokens.controller'
+import GetTokenBalances from './get-token-balances.controller'
 
 export default {
 	CreateToken,
@@ -16,4 +17,5 @@ export default {
 	TokenKeyStats,
 	socketEmit,
 	GetTokens,
+	GetTokenBalances,
 }

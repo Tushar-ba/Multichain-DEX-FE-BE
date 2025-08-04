@@ -15,6 +15,7 @@ import { copyClip, separateByDate, timeAgo } from "../../helper/func";
 import "./style.css";
 import PoolItemCard from "./PoolItemCard";
 import axiosMain from "../../http/axios/axios_main";
+import { useGlobalChain } from "../../Context/GlobalChainContext/GlobalChainContext";
 const SideDrawer = ({ open, onClose }) => {
   const [tokenBalances, setTokenBalances] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -28,9 +29,12 @@ const SideDrawer = ({ open, onClose }) => {
 
   const { address } = useAccount();
   const { disconnect } = useDisconnect();
+  const { selectedChain } = useGlobalChain();
 
   useEffect(() => {
     const fetchTokenBalances = async () => {
+      if (!address || !selectedChain) return; // Don't fetch if no wallet connected or no chain selected
+      
       setLoading(true);
 
       try {
@@ -39,23 +43,34 @@ const SideDrawer = ({ open, onClose }) => {
         
         if (response.data && response.data.isSuccess && response.data.data) {
           const tokens = response.data.data;
+          console.log('All tokens from backend:', tokens.length, 'tokens');
+          console.log('Selected chain:', selectedChain);
           
-          // Transform tokens to match the expected format
-          const transformedTokens = tokens.map((token) => ({
+          // Filter tokens by selected chain and transform
+          const filteredTokens = tokens.filter(token => {
+            const matchesChain = token.data.chain === selectedChain.name || token.data.chainId === selectedChain.id;
+            console.log(`Token ${token.data.symbol}: chain="${token.data.chain}", chainId=${token.data.chainId}, selectedChain="${selectedChain.name}", selectedChainId=${selectedChain.id}, matches=${matchesChain}`);
+            return matchesChain;
+          });
+          
+          console.log('Filtered tokens for', selectedChain.name, ':', filteredTokens.length, 'tokens');
+          
+          const transformedTokens = filteredTokens.map((token) => ({
             name: token.data.name,
             symbol: token.data.symbol,
             address: token.address,
-            balance: "0.00", // Default balance - we'll implement balance fetching later
+            balance: "0.00", // Default balance
             image: token.data.uri,
+            uri: token.data.uri, // Keep both for compatibility
             decimals: token.data.decimals,
             chain: token.data.chain,
             chainId: token.data.chainId,
-            _id: token.address, // Add _id for compatibility
-            ticker: token.data.symbol // Add ticker for compatibility
+            _id: token.address,
+            ticker: token.data.symbol
           }));
 
-          setTokenBalances(transformedTokens);
           console.log('Transformed tokens:', transformedTokens);
+          setTokenBalances(transformedTokens);
         } else {
           throw new Error("Failed to fetch tokens from backend");
         }
@@ -68,7 +83,7 @@ const SideDrawer = ({ open, onClose }) => {
     };
 
     fetchTokenBalances();
-  }, []);
+  }, [address, selectedChain]); // Refetch when address or selected chain changes
 
   useEffect(() => {
     if (!window.location.pathname.includes("/liquidity")) {
@@ -76,6 +91,56 @@ const SideDrawer = ({ open, onClose }) => {
     }
     dispatch(getActivity());
   }, [address]);
+
+  // Fetch balances periodically
+  useEffect(() => {
+    if (!address || tokenBalances.length === 0 || !selectedChain) return;
+
+    const fetchBalances = async () => {
+      try {
+        console.log('Fetching balances for:', tokenBalances.length, 'tokens on chain:', selectedChain.name);
+        
+        // Try to fetch balances from backend first
+        const response = await axiosMain.post('/api/v1/token/get-balances', {
+          address,
+          tokens: tokenBalances.map(token => ({
+            address: token.address,
+            symbol: token.symbol,
+            chainId: selectedChain.id, // Use selected chain ID
+            decimals: token.decimals
+          }))
+        });
+
+        console.log('Balance response:', response.data);
+
+        if (response.data && response.data.isSuccess) {
+          const balances = response.data.data;
+          console.log('Received balances:', balances);
+          const updatedTokens = tokenBalances.map(token => {
+            const balance = balances[token.address];
+            return {
+              ...token,
+              balance: balance || "0.00"
+            };
+          });
+          console.log('Updated tokens with balances:', updatedTokens);
+          setTokenBalances(updatedTokens);
+        } else {
+          console.error('Invalid response from balance endpoint:', response.data);
+        }
+      } catch (error) {
+        console.error('Error fetching balances from backend:', error);
+        // Don't set fallback values, keep current balances
+      }
+    };
+
+    fetchBalances();
+    
+    // Set up interval for balance updates (every 30 seconds)
+    const interval = setInterval(fetchBalances, 30000);
+    
+    return () => clearInterval(interval);
+  }, [address, tokenBalances.length, selectedChain]);
 
   const result = separateByDate(ActivityData || []);
 
@@ -154,11 +219,17 @@ const SideDrawer = ({ open, onClose }) => {
                       <div className="sideDrawer_tabsTokens">
                         <div className="sideDrawer_tabsTokens_img">
                           <img
-                            src={item?.image}
-                            alt="tokensIcon"
+                            src={item?.image || item?.uri || getCryptoIcon()}
+                            alt={`${item?.symbol} icon`}
                             onError={(e) => {
                               e.target.onerror = null;
                               e.target.src = getCryptoIcon();
+                            }}
+                            style={{ 
+                              width: '24px', 
+                              height: '24px', 
+                              objectFit: 'contain',
+                              borderRadius: '50%'
                             }}
                           />
                         </div>

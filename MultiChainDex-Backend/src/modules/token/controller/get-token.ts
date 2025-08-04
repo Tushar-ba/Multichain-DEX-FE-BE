@@ -7,6 +7,7 @@ export default async function TokenDetailsToDisplay(req: Request, res: Response)
 			data: tokens,
 		})
 	} catch (error) {
+		console.error('Error in TokenDetailsToDisplay:', error);
 		return res.internalServerError({ error })
 	}
 }

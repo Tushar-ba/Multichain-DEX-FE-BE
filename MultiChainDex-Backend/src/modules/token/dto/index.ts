@@ -19,3 +19,15 @@ export const GetTokensDTO = joi.object({
 	timePeriod: joi.string().valid('1d', '1w', '1m', '1y').optional(),
 	type: joi.string().valid('gainer', 'looser').optional(),
 })
+
+export const GetTokenBalancesDTO = joi.object({
+	address: joi.string().required(),
+	tokens: joi.array().items(
+		joi.object({
+			address: joi.string().required(),
+			symbol: joi.string().required(),
+			chainId: joi.number().required(),
+			decimals: joi.number().required()
+		})
+	).required()
+})

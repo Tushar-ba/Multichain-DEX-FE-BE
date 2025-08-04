@@ -14,4 +14,5 @@ router.get('/get-token-graph/:ticker', Wrap(Controller.GetTokenGraph))
 router.get('/key-stats/:ticker', Wrap(Controller.TokenKeyStats))
 router.post('/socket-emit', Wrap(Controller.socketEmit))
 router.get('/get-tokens', Wrap(Controller.GetTokens))
+router.post('/get-balances', Wrap(Controller.GetTokenBalances))
 export default router

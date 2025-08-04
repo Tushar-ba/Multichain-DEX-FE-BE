@@ -7,6 +7,7 @@ import { Input, Modal, Typography } from "antd";
 import { getCryptoIcon } from "../../helper/helper";
 import { SearchOutlined } from "@mui/icons-material";
 import axiosMain from "../../http/axios/axios_main";
+import { useGlobalChain } from "../../Context/GlobalChainContext/GlobalChainContext";
 
 export const SelectTokenModal = ({
   isOpen,
@@ -24,6 +25,7 @@ export const SelectTokenModal = ({
   
   // Add local state for tokens if needed
   const [localTokenData, setLocalTokenData] = useState([]);
+  const [allTokens, setAllTokens] = useState([]); // Store all tokens for filtering
   const dispatch = useDispatch();
   const [search, setSearch] = useState("");
   const [recentToken, setRecentToken] = useState(() => {
@@ -31,6 +33,7 @@ export const SelectTokenModal = ({
     return storedState ? JSON.parse(storedState) : [];
   });
   const { Theme } = useUserContext();
+  const { selectedChain: globalSelectedChain } = useGlobalChain();
 
   function generateUrl(query = null, id = null) {
     // Create the search query string if a search term is provided
@@ -52,11 +55,18 @@ export const SelectTokenModal = ({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const handleSearch = useCallback(
     debounce((query) => {
-      dispatch(
-        tokenStats(generateUrl(query, changeToken !== 1 ? tokenOne?._id : null))
-      );
-    }, 1000),
-    [changeToken]
+      // Filter tokens locally instead of making API calls
+      if (allTokens.length > 0) {
+        const filteredTokens = allTokens.filter(token => 
+          (!globalSelectedChain || token.chain === globalSelectedChain.name) &&
+          (token.name.toLowerCase().includes(query.toLowerCase()) ||
+           token.symbol.toLowerCase().includes(query.toLowerCase()) ||
+           token.address.toLowerCase().includes(query.toLowerCase()))
+        );
+        setLocalTokenData(filteredTokens);
+      }
+    }, 300),
+    [allTokens, globalSelectedChain]
   );
   // if (tokenLoading) return <div className="loader"></div>;
   const addValue = (value) => {
@@ -93,21 +103,8 @@ export const SelectTokenModal = ({
     });
   };
   useEffect(() => {
-    if (isOpen) {
-      if (changeToken === 1) {
-        dispatch(tokenStats());
-      } else if (tokenOne) {
-        dispatch(tokenStats(generateUrl(search, tokenOne?._id)));
-      } else {
-        dispatch(tokenStats());
-      }
-    }
-  }, [isOpen]);
-
-  // Fallback: Fetch tokens directly if Redux state is empty
-  useEffect(() => {
     const fetchTokensDirectly = async () => {
-      if (isOpen && (!tokenData || tokenData.length === 0)) {
+      if (isOpen) {
         try {
           const response = await axiosMain.get('/api/v1/token/get-token-to-display');
           if (response.data && response.data.isSuccess && response.data.data) {
@@ -123,7 +120,14 @@ export const SelectTokenModal = ({
               chainId: token.data.chainId,
               ticker: token.data.symbol
             }));
-            setLocalTokenData(tokens);
+            
+            // Filter tokens by global selected chain
+            const filteredTokens = globalSelectedChain 
+              ? tokens.filter(token => token.chain === globalSelectedChain.name)
+              : tokens;
+            
+            setAllTokens(tokens);
+            setLocalTokenData(filteredTokens);
           }
         } catch (error) {
           console.error('Error fetching tokens directly:', error);
@@ -132,7 +136,24 @@ export const SelectTokenModal = ({
     };
 
     fetchTokensDirectly();
-  }, [isOpen, tokenData]);
+  }, [isOpen]); // Only fetch when modal opens
+
+  // Update displayed tokens when selected chain changes
+  useEffect(() => {
+    if (allTokens.length > 0) {
+      const filteredTokens = allTokens.filter(token => 
+        !globalSelectedChain || token.chain === globalSelectedChain.name
+      );
+      setLocalTokenData(filteredTokens);
+    }
+  }, [globalSelectedChain, allTokens]);
+
+  // Clear search when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      setSearch("");
+    }
+  }, [isOpen]);
   return (
     <Modal
       open={isOpen}
@@ -151,7 +172,7 @@ export const SelectTokenModal = ({
         {/* Chain Display */}
         <div className="chain-info mb-3">
           <Typography.Text className={`token-sectionHead ${Theme === "light" ? "antd-light" : ""}`}>
-            Selected Chain: {selectedChain}
+            Selected Chain: {globalSelectedChain?.name || 'All Chains'}
           </Typography.Text>
         </div>
 
@@ -196,9 +217,9 @@ export const SelectTokenModal = ({
                   {recentToken
                     ?.filter(
                       (item) => {
-                        const availableTokens = tokenData || localTokenData;
+                        const availableTokens = localTokenData || tokenData;
                         const foundToken = availableTokens?.find((t) => t._id === item._id);
-                        return foundToken && (!selectedChain || foundToken.chain === selectedChain);
+                        return foundToken && (!globalSelectedChain || foundToken.chain === globalSelectedChain.name);
                       }
                     )
                     ?.map((token, index) => {
@@ -212,7 +233,7 @@ export const SelectTokenModal = ({
                           }`}
                           key={index}
                           onClick={() => {
-                            const availableTokens = tokenData || localTokenData;
+                            const availableTokens = localTokenData || tokenData;
                             const newTok = availableTokens.find(
                               (item) => item._id === token._id
                             );
@@ -223,11 +244,15 @@ export const SelectTokenModal = ({
                           }}
                         >
                           <img
-                            src={token.image || token.img}
+                            src={token.image || token.img || token.uri || getCryptoIcon()}
                             alt={token.name}
                             className="token-icon"
                             width={"24px"}
                             height={"24px"}
+                            style={{ 
+                              objectFit: 'contain',
+                              borderRadius: '50%'
+                            }}
                             onError={(e) => {
                               e.target.onerror = null;
                               e.target.src = getCryptoIcon();
@@ -262,12 +287,12 @@ export const SelectTokenModal = ({
                   >
                     Tokens
                   </Typography.Text>
-                  {(tokenData || localTokenData)?.filter(token => 
+                  {(localTokenData || tokenData)?.filter(token => 
                     !selectedChain || token.chain === selectedChain
                   )?.map((token, index) => (
                     <div
                       onClick={() => {
-                        const availableTokens = tokenData || localTokenData;
+                        const availableTokens = localTokenData || tokenData;
                         const newTok = availableTokens.find(
                           (item) => item._id === token._id
                         );
@@ -283,11 +308,15 @@ export const SelectTokenModal = ({
                       key={index}
                     >
                       <img
-                        src={token.image || token.img}
+                        src={token.image || token.img || token.uri || getCryptoIcon()}
                         alt={token.ticker}
                         className="token-icon"
                         width={"24px"}
                         height={"24px"}
+                        style={{ 
+                          objectFit: 'contain',
+                          borderRadius: '50%'
+                        }}
                         onError={(e) => {
                           e.target.onerror = null;
                           e.target.src = getCryptoIcon();

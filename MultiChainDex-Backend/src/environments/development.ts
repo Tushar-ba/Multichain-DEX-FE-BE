@@ -63,6 +63,17 @@ export default (): ConfigInterface => {
 			RPC_URL_WSS: process.env.POLYGON_RPC_URL_WSS,
 			RPC_URL_HTTPS: process.env.POLYGON_RPC_URL_HTTPS,
 		},
+		WEB3_PROVIDER_URL: process.env.WEB3_PROVIDER_URL || 'https://eth-sepolia.g.alchemy.com/v2/your-api-key',
+		WEB3_PROVIDER_URLS: {
+			11155111: process.env.SEPOLIA_RPC_URL || 'https://ethereum-sepolia-rpc.publicnode.com', // Sepolia
+			80002: process.env.POLYGON_AMOY_RPC_URL || 'https://rpc-amoy.polygon.technology', // Polygon Amoy
+			421614: process.env.ARBITRUM_SEPOLIA_RPC_URL || 'https://sepolia-rollup.arbitrum.io/rpc', // Arbitrum Sepolia
+			17000: process.env.HOLESKY_RPC_URL || 'https://eth-holesky.g.alchemy.com/v2/your-api-key', // Holesky
+			97: process.env.BSC_TESTNET_RPC_URL || 'https://data-seed-prebsc-1-s1.binance.org:8545', // BSC Testnet
+			84532: process.env.BASE_SEPOLIA_RPC_URL || 'https://sepolia.base.org', // Base Sepolia
+			11155420: process.env.OPTIMISM_SEPOLIA_RPC_URL || 'https://sepolia.optimism.io', // Optimism Sepolia
+			43113: process.env.AVALANCHE_FUJI_RPC_URL || 'https://avalanche-fuji.drpc.org', // Avalanche Fuji
+		},
 		BACKEND_HOSTED_URL: process.env.BACKEND_HOSTED_URL,
 		COIN_API:{
 			API_KEY:process.env.COINAPI_API_KEY

@@ -5,7 +5,7 @@ import { formatUnits } from "ethers";
 import { Button, Input } from "antd";
 import { PlusCircleOutlined } from "@ant-design/icons";
 import { useDispatch, useSelector } from "react-redux";
-import { useChainContext } from "../../Context/ChainContext/ChainProvider";
+import { useGlobalChain } from "../../Context/GlobalChainContext/GlobalChainContext";
 import { AddLiquidityTransaction, tokenStats } from "../../store/actions";
 import axiosMain from "../../http/axios/axios_main";
 import {
@@ -48,7 +48,7 @@ const AddLiquidityCard = ({
   const dispatch = useDispatch(); // Dispatch function from Redux to dispatch actions to the store (e.g., updating state, fetching data)
 
   const { Theme } = useUserContext(); // Access the user theme context (this could be light/dark mode or other user-specific UI settings)
-  const { supportedChains, chainIdToName } = useChainContext(); // Get chain info from context
+  const { selectedChain, supportedChains } = useGlobalChain(); // Get chain info from global context
 
   const { slippage } = useSelector((state) => state.slippage); // Access the slippage value from the Redux store (likely for token swap/slippage tolerance settings)
 
@@ -63,7 +63,7 @@ const AddLiquidityCard = ({
   const [isSelectTokenOpen, setIsSelectTokenOpen] = useState(false); // Modal visibility state to control if the token selection modal is open or closed
   const [availableTokens, setAvailableTokens] = useState([]); // Stores the list of available tokens from the backend
   const [tokenLoading, setTokenLoading] = useState(true); // Loading state for token fetching
-  const [selectedChain, setSelectedChain] = useState(supportedChains[0]?.name || null); // Selected chain for both tokens
+  // Remove local selectedChain state since we're using global chain context
 
   const [selectedTokenOne, setSelectedTokenOne] = useState(null); // Stores the selected token for the first token input (e.g., token one in the swap)
   const [selectedTokenTwo, setSelectedTokenTwo] = useState(null); // Stores the selected token for the second token input (e.g., token otwone in the swap)
@@ -95,7 +95,7 @@ const AddLiquidityCard = ({
   useEffect(() => {
     fetchAvailableTokens(); // Fetch tokens from backend
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [selectedChain]); // Refetch when global selected chain changes
 
   //function to fetch tokens from backend
   const fetchAvailableTokens = async () => {
@@ -116,12 +116,12 @@ const AddLiquidityCard = ({
           ticker: token.data.symbol
         }));
 
-        // If no chain is selected, select the first one from supported chains
-        if (!selectedChain && supportedChains.length > 0) {
-          setSelectedChain(supportedChains[0].name);
-        }
+        // Filter tokens by global selected chain
+        const filteredTokens = selectedChain 
+          ? transformedTokens.filter(token => token.chain === selectedChain.name)
+          : transformedTokens;
 
-        setAvailableTokens(transformedTokens);
+        setAvailableTokens(filteredTokens);
       }
     } catch (err) {
       console.error("Error fetching tokens:", err.message);
@@ -136,28 +136,14 @@ const AddLiquidityCard = ({
     // If tokens are still loading, return empty array
     if (tokenLoading) return [];
     
-    // Filter tokens by selected chain and exclude the selected token
+    // Filter tokens by global selected chain and exclude the selected token
     return availableTokens.filter(token => 
       token.address !== excludeToken?.address && 
-      token.chain === selectedChain
+      token.chain === selectedChain?.name
     );
   };
 
-  // Handle chain selection
-  const handleChainChange = (chain) => {
-    setSelectedChain(chain);
-    // Reset selected tokens when chain changes
-    setSelectedTokenOne(null);
-    setSelectedTokenTwo(null);
-    setTokenOneAmount(null);
-    setTokenTwoAmount(null);
-    
-    // Filter tokens based on selected chain
-    const chainTokens = availableTokens.filter(token => token.chain === chain);
-    if (chainTokens.length === 0) {
-      console.warn(`No tokens found for chain: ${chain}`);
-    }
-  };
+  // Chain selection is now handled globally through the navbar
 
   //get pair address hook using two token address
   const { data: pairContractoftokens, refetch: pairRefetch } = useReadContract({
@@ -738,22 +724,10 @@ const AddLiquidityCard = ({
         className={`${Theme === "dark" ? "tradeBox" : "tradeBox-light"} w-100`}
         // aria-disabled={isPending}
       >
-        {/* Chain Selection */}
+        {/* Chain Selection - Now handled globally in navbar */}
         <div className="chain-selector mb-3">
           <div className="d-flex justify-content-between align-items-center">
-            <div className="inputs_label_left">Select Chain</div>
-            <select
-              value={selectedChain || ''}
-              onChange={(e) => handleChainChange(e.target.value)}
-              className={`form-select ${Theme === "dark" ? "bg-dark text-light" : "bg-light text-dark"}`}
-              style={{ width: 'auto', minWidth: '150px' }}
-            >
-              {supportedChains.map((chain) => (
-                <option key={chain.id} value={chain.name}>
-                  {chainIdToName[chain.id]}
-                </option>
-              ))}
-            </select>
+            <div className="inputs_label_left">Selected Chain: {selectedChain?.name || 'All Chains'}</div>
           </div>
         </div>
         <div className="inputs">
@@ -1056,7 +1030,7 @@ const AddLiquidityCard = ({
           tokens={createMenuItems(selectedTokenOne)}
           theme={Theme}
           loading={tokenLoading}
-          selectedChain={selectedChain}
+          selectedChain={selectedChain?.name}
           errorMessage={errorMessage}
         />
       )}

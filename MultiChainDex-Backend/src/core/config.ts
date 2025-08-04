@@ -61,6 +61,10 @@ export interface ConfigInterface {
 		RPC_URL_WSS: string
 		RPC_URL_HTTPS: string
 	}
+	WEB3_PROVIDER_URL: string
+	WEB3_PROVIDER_URLS: {
+		[key: number]: string
+	}
 	BACKEND_HOSTED_URL: string
 	COIN_API: {
 		API_KEY: string
