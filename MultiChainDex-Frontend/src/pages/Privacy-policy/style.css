@@ -1,0 +1,18 @@
+h1,
+h2,
+h5,
+h3,
+p,
+li,
+h4 {
+  text-align: start;
+}
+
+a,
+b {
+  color: #c95454 !important;
+  margin-left: 2px;
+}
+.terms h3 {
+  margin-top: 10px;
+}

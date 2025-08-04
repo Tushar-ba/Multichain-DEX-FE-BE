@@ -1,0 +1,45 @@
+.activity-tab {
+  overflow-y: auto;
+  max-height: calc(100vh - 300px);
+}
+.activity-tab::-webkit-scrollbar-track {
+  background: #8b8ca7;
+  border-radius: 10px;
+}
+.activity-tab::-webkit-scrollbar-thumb {
+  background: #ffffff;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.activity-tab::-webkit-scrollbar {
+  width: 10px;
+}
+
+.item-wrap {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  gap: 12px;
+}
+.main-list-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.no-data-light .ant-empty-description,
+.no-data-light {
+  color: #00000073 !important;
+}
+.no-data-dark .ant-empty-description,
+.no-data-dark {
+  color: white !important;
+}
+
+.sideDrawer .ant-spin-container::after {
+  background-color: transparent;
+}

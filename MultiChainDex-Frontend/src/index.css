@@ -1,0 +1,225 @@
+* {
+  padding: 0;
+  margin: 0;
+}
+body {
+  margin: 0;
+  font-family: "Sora", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* height: 100vh;
+  width: 100vw; */
+
+  /* background: rgb(25, 33, 52);
+  background: linear-gradient(
+  180deg,
+  rgba(25, 33, 52, 1) 28%,
+  rgba(7, 8, 21, 1) 75%
+  ); */
+}
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
+    monospace;
+}
+
+a {
+  color: inherit !important;
+  text-decoration: none;
+}
+
+a:hover {
+  color: inherit;
+}
+
+.ant-btn {
+  font-family: "Sora", sans-serif !important;
+}
+
+.ant-input {
+  font-family: "Sora", sans-serif !important;
+  background-color: #1f2639 !important;
+  color: white !important;
+  border-width: 0px !important;
+  height: 96px !important;
+  margin-bottom: 5px;
+  font-size: 35px;
+  border-radius: 12px !important;
+  padding-left: 5px !important;
+}
+
+.ant-input::placeholder {
+  color: #5f6783 !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+}
+
+.ant-popover-arrow {
+  visibility: hidden;
+}
+
+.ant-popover-title {
+  color: white !important;
+}
+
+.ant-popover-inner-content {
+  color: white !important;
+}
+
+.ant-popover-inner {
+  min-width: 260px !important;
+  min-height: 140px !important;
+  border: 1px solid #21273a;
+  background-color: #0e111b !important;
+}
+
+.ant-radio-group {
+  margin-top: 10px;
+}
+
+.ant-radio-button-wrapper {
+  background-color: #1f2639 !important;
+  color: white !important;
+  font-weight: 500;
+  border-color: white !important;
+}
+
+.ant-radio-button-wrapper-checked {
+  border-color: white !important;
+  background-color: #363e54 !important;
+}
+
+.ant-radio-button-wrapper-checked::before {
+  background-color: white !important;
+}
+
+.ant-modal-content {
+  background-color: #0e111b !important;
+  color: inherit !important;
+  padding: 0px !important;
+}
+
+.ant-modal {
+  font-family: "Sora", sans-serif !important;
+  border: 1px solid #363e54;
+  width: 400px !important;
+  border-radius: 10px;
+}
+
+.ant-modal-header {
+  background-color: #0e111b !important;
+}
+
+.ant-modal-title {
+  color: inherit !important;
+  font-size: 18px !important;
+}
+
+.ant-modal-close-icon:hover {
+  /* color: white !important; */
+}
+.ant-pagination {
+  background-color: #fff;
+  margin: 0px !important;
+  padding: 16px 0;
+}
+
+.circle-container {
+  display: flex;
+  gap: 2px;
+  position: relative;
+  top: 0px;
+  left: 0px;
+}
+
+.half-circle {
+  width: 14px;
+  height: 28px;
+  object-fit: cover;
+}
+
+.circle-container img:first-child {
+  border-radius: 14px 0px 0px 14px;
+  object-position: 0px 0px;
+}
+
+.circle-container img:last-child {
+  border-radius: 0px 14px 14px 0px;
+  object-position: 100% 0px;
+}
+
+.ant-drawer-close {
+  color: #fff !important;
+}
+
+.ant-modal-close-icon {
+  /* color: #fff !important; */
+}
+
+.ant-tabs {
+  color: inherit !important;
+}
+
+.ant-tabs-nav::before {
+  border-bottom: none !important ;
+}
+
+.ant-tabs-ink-bar {
+  display: none;
+}
+
+.ant-list {
+  color: inherit !important;
+}
+
+.ant-list-item {
+  border-block-end: none !important;
+  padding: 16px 0px !important;
+  color: inherit !important;
+}
+
+.ant-tooltip {
+  font-family: "Sora", sans-serif !important;
+  width: 100%;
+  max-width: 623px !important;
+}
+.lightTheme .tooltip-card {
+  background-color: #f3f4f6 !important;
+  padding: 0px !important;
+}
+
+.ant-slider {
+  margin: 11px 0px;
+}
+
+.ant-slider-rail {
+  height: 1px !important;
+  background-color: #8b8ca7 !important;
+}
+
+.ant-slider-track {
+  height: 1px !important;
+  background-color: #8b8ca7 !important;
+}
+
+.ant-slider-handle::after {
+  background-color: #8b8ca7 !important;
+  box-shadow: none !important;
+  width: 9px !important;
+  height: 9px !important;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.modal-header .btn-close {
+  margin: 0rem -0.5rem -0.5rem auto;
+  justify-content: center;
+  align-items: center;
+  display: flex;
+}

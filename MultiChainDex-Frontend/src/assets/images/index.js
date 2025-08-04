@@ -1,0 +1,9 @@
+export { default as METAMASK_ICON } from "./metamask.svg";
+export { default as WALLET_ICON } from "./wallet.svg";
+export { default as CHECK_ICON } from "./Check.svg";
+export { default as ARROW_ICON } from "./arrow.svg";
+export { default as SOLULAB_LOGO_LIGHT } from "./solulab-browser-icon-ligth.svg";
+export { default as SOLULAB_LOGO_DARK } from "./solulab-browser-icon-dark.svg";
+export { default as LIGHT_THEME_LOGO } from "./light.svg";
+export { default as DARK_THEME_LOGO } from "./dark.svg";
+export { default as CROSS_ICON } from "./cross.svg";

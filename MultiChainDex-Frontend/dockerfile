@@ -1,0 +1,42 @@
+# Use Node.js 20 as the base imagdee.
+FROM node:20 AS builder
+
+# Set the working directory
+WORKDIR /usr/src/app
+
+# Copy package.json and package-lock.json
+COPY package.json package-lock.json ./
+
+# Install dependencies
+RUN npm install --legacy-peer-deps
+
+# Copy the rest of the application code
+COPY . .
+
+# Set the environment to production for optimized builds
+ENV NODE_ENV=production
+
+# Copy the environment file into the container
+ARG ENV_FILE
+COPY ${ENV_FILE} .env
+
+# Build the application
+RUN npm run build
+
+# Use a lightweight Node.js base image for serving the app
+FROM node:20-slim
+
+# Install the `serve` package globally
+RUN npm install -g serve
+
+# Set the working directory
+WORKDIR /usr/src/app
+
+# Copy built files from the builder stage
+COPY --from=builder /usr/src/app/build ./build
+
+# Expose the application port
+EXPOSE 3000
+
+# Command to serve the app
+CMD ["serve", "-s", "build"]
