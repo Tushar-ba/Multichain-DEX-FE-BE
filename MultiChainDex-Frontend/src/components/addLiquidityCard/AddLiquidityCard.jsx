@@ -63,6 +63,8 @@ const AddLiquidityCard = ({
   const [isSelectTokenOpen, setIsSelectTokenOpen] = useState(false); // Modal visibility state to control if the token selection modal is open or closed
   const [availableTokens, setAvailableTokens] = useState([]); // Stores the list of available tokens from the backend
   const [tokenLoading, setTokenLoading] = useState(true); // Loading state for token fetching
+  const [balanceLoading, setBalanceLoading] = useState(false); // Loading state for balance fetching
+  const [tokenBalances, setTokenBalances] = useState({}); // Store balances from backend
   // Remove local selectedChain state since we're using global chain context
 
   const [selectedTokenOne, setSelectedTokenOne] = useState(null); // Stores the selected token for the first token input (e.g., token one in the swap)
@@ -91,16 +93,86 @@ const AddLiquidityCard = ({
     tokenOne: null,
     tokenTwo: null,
   });
+
   //useeffect to fetch token data
   useEffect(() => {
     fetchAvailableTokens(); // Fetch tokens from backend
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedChain]); // Refetch when global selected chain changes
 
+  // Helper function to get balance for a specific token
+  const getTokenBalance = (token) => {
+    if (!token) return "0.00";
+    
+    // For native tokens, use wagmi balance
+    if (ETH_TOKENS_ONE.includes(token.address) || ETH_TOKENS_TWO.includes(token.address)) {
+      return nativBalance?.formatted ? Number(nativBalance.formatted).toFixed(4) : "0.00";
+    }
+    
+    // For other tokens, use backend balance
+    return tokenBalances[token.address] || "0.00";
+  };
+
+  // Fetch balances for selected tokens
+  useEffect(() => {
+    if (!address || !selectedChain || (!selectedTokenOne && !selectedTokenTwo)) {
+      return;
+    }
+
+    const fetchBalances = async () => {
+      setBalanceLoading(true);
+      try {
+        const tokensToFetch = [];
+        
+        if (selectedTokenOne) {
+          tokensToFetch.push({
+            address: selectedTokenOne.address,
+            symbol: selectedTokenOne.symbol,
+            chainId: selectedChain.id,
+            decimals: selectedTokenOne.decimals
+          });
+        }
+        
+        if (selectedTokenTwo) {
+          tokensToFetch.push({
+            address: selectedTokenTwo.address,
+            symbol: selectedTokenTwo.symbol,
+            chainId: selectedChain.id,
+            decimals: selectedTokenTwo.decimals
+          });
+        }
+
+        if (tokensToFetch.length === 0) {
+          setBalanceLoading(false);
+          return;
+        }
+
+        console.log('Fetching balances for selected tokens:', tokensToFetch);
+        
+        const response = await axiosMain.post('/api/v1/token/get-balances', {
+          address,
+          tokens: tokensToFetch
+        });
+
+        if (response.data && response.data.isSuccess && response.data.data) {
+          setTokenBalances(response.data.data);
+          console.log('Received balances:', response.data.data);
+        }
+      } catch (error) {
+        console.error('Error fetching balances:', error);
+      } finally {
+        setBalanceLoading(false);
+      }
+    };
+
+    fetchBalances();
+  }, [address, selectedChain, selectedTokenOne, selectedTokenTwo]);
+
   //function to fetch tokens from backend
   const fetchAvailableTokens = async () => {
     setTokenLoading(true);
     try {
+      console.log('Fetching tokens for chain:', selectedChain?.name);
       const response = await axiosMain.get('/api/v1/token/get-token-to-display');
       if (response.data && response.data.isSuccess && response.data.data) {
         const transformedTokens = response.data.data.map((token) => ({
@@ -116,11 +188,14 @@ const AddLiquidityCard = ({
           ticker: token.data.symbol
         }));
 
+        console.log('All transformed tokens:', transformedTokens);
+
         // Filter tokens by global selected chain
         const filteredTokens = selectedChain 
           ? transformedTokens.filter(token => token.chain === selectedChain.name)
           : transformedTokens;
 
+        console.log('Filtered tokens for chain', selectedChain?.name, ':', filteredTokens);
         setAvailableTokens(filteredTokens);
       }
     } catch (err) {
@@ -136,11 +211,20 @@ const AddLiquidityCard = ({
     // If tokens are still loading, return empty array
     if (tokenLoading) return [];
     
+    console.log('Available tokens:', availableTokens);
+    console.log('Selected chain:', selectedChain);
+    console.log('Exclude token:', excludeToken);
+    
     // Filter tokens by global selected chain and exclude the selected token
-    return availableTokens.filter(token => 
-      token.address !== excludeToken?.address && 
-      token.chain === selectedChain?.name
-    );
+    const filteredTokens = availableTokens.filter(token => {
+      const matchesChain = token.chain === selectedChain?.name;
+      const notExcluded = token.address !== excludeToken?.address;
+      console.log(`Token ${token.symbol}: chain=${token.chain}, selectedChain=${selectedChain?.name}, matchesChain=${matchesChain}, notExcluded=${notExcluded}`);
+      return matchesChain && notExcluded;
+    });
+    
+    console.log('Filtered tokens for menu:', filteredTokens);
+    return filteredTokens;
   };
 
   // Chain selection is now handled globally through the navbar
@@ -227,8 +311,11 @@ const AddLiquidityCard = ({
   });
 
   const handleSelectToken = async (token) => {
+    console.log('Selecting token:', token);
+    console.log('Selected chain:', selectedChain);
+    
     // Ensure the token is from the selected chain
-    if (token.chain !== selectedChain) {
+    if (token.chain !== selectedChain?.name) {
       setErrorMessage("Selected token must be from the selected chain");
       return;
     }
@@ -801,45 +888,36 @@ const AddLiquidityCard = ({
               {isConnected && (
                 <div className="addLiquiCard-balance">
                   Balance:{" "}
-                  {ETH_TOKENS_ONE.includes(selectedTokenOne?.address)
-                    ? Number(nativBalance?.formatted)
-                    : !isPending && balanceData
-                    ? formatUnits(balanceData, selectedTokenOne?.decimals)
-                    : "0.00"}{" "}
-                  {selectedTokenOne?.ticker}{" "}
-                  <span
-                    style={{ cursor: "pointer", color: "#c95454" }}
-                    onClick={() => {
-                      setTokenOneAmount(
-                        ETH_TOKENS_ONE.includes(selectedTokenOne?.address)
-                          ? Number(nativBalance?.formatted)
-                          : !isPending && balanceData
-                          ? formatUnits(balanceData, selectedTokenOne?.decimals)
-                          : "0.00"
-                      );
+                  {balanceLoading ? (
+                    "Loading..."
+                  ) : (
+                    <>
+                      {getTokenBalance(selectedTokenOne)}{" "}
+                      {selectedTokenOne?.ticker}{" "}
+                      <span
+                        style={{ cursor: "pointer", color: "#c95454" }}
+                        onClick={() => {
+                          const maxAmount = getTokenBalance(selectedTokenOne);
+                          
+                          setTokenOneAmount(maxAmount);
 
-                      if (balanceData) {
-                        handleChangeAmount(
-                          selectedTokenOne,
-                          selectedTokenTwo,
-                          ETH_TOKENS_ONE.includes(selectedTokenOne?.address)
-                            ? nativBalance?.formatted
-                            : !isPending && balanceData
-                            ? formatUnits(
-                                balanceData,
-                                selectedTokenOne?.decimals
-                              )
-                            : "0.00",
-                          setTokenTwoAmount
-                        );
-                      }
-                      setErrorMessage({
-                        tokenOneAmount: null,
-                      });
-                    }}
-                  >
-                    MAX
-                  </span>
+                          if (maxAmount && maxAmount !== "0.00") {
+                            handleChangeAmount(
+                              selectedTokenOne,
+                              selectedTokenTwo,
+                              maxAmount,
+                              setTokenTwoAmount
+                            );
+                          }
+                          setErrorMessage({
+                            tokenOneAmount: null,
+                          });
+                        }}
+                      >
+                        MAX
+                      </span>
+                    </>
+                  )}
                 </div>
               )}
             </div>
@@ -913,12 +991,14 @@ const AddLiquidityCard = ({
             )}
             <div className="addLiquiCard-balance">
               Balance:{" "}
-              {ETH_TOKENS_TWO.includes(selectedTokenTwo?.address)
-                ? Number(nativBalance?.formatted)
-                : !isTkn2Pending && balanceDatatkn2
-                ? formatUnits(balanceDatatkn2, selectedTokenTwo?.decimals)
-                : "0.00"}{" "}
-              {selectedTokenTwo?.ticker}
+              {balanceLoading ? (
+                "Loading..."
+              ) : (
+                <>
+                  {getTokenBalance(selectedTokenTwo)}{" "}
+                  {selectedTokenTwo?.ticker}
+                </>
+              )}
             </div>
           </div>
         </div>

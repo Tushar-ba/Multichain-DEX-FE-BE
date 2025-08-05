@@ -16,9 +16,12 @@ import "./style.css";
 import PoolItemCard from "./PoolItemCard";
 import axiosMain from "../../http/axios/axios_main";
 import { useGlobalChain } from "../../Context/GlobalChainContext/GlobalChainContext";
+
 const SideDrawer = ({ open, onClose }) => {
   const [tokenBalances, setTokenBalances] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [balanceLoading, setBalanceLoading] = useState(false);
+  const [error, setError] = useState(null);
   const navigate = useNavigate();
   const { Theme } = useUserContext();
   const dispatch = useDispatch();
@@ -31,29 +34,43 @@ const SideDrawer = ({ open, onClose }) => {
   const { disconnect } = useDisconnect();
   const { selectedChain } = useGlobalChain();
 
+  // Fetch tokens for the selected chain
   useEffect(() => {
     const fetchTokenBalances = async () => {
-      if (!address || !selectedChain) return; // Don't fetch if no wallet connected or no chain selected
+      if (!address || !selectedChain) {
+        console.log('Missing address or selectedChain:', { address: !!address, selectedChain: !!selectedChain });
+        setLoading(false);
+        return;
+      }
       
       setLoading(true);
+      setError(null);
 
       try {
+        console.log('Fetching tokens for chain:', selectedChain.name, 'Chain ID:', selectedChain.id);
+        
         // Get tokens list
         const response = await axiosMain.get('/api/v1/token/get-token-to-display');
         
         if (response.data && response.data.isSuccess && response.data.data) {
           const tokens = response.data.data;
           console.log('All tokens from backend:', tokens.length, 'tokens');
-          console.log('Selected chain:', selectedChain);
           
-          // Filter tokens by selected chain and transform
+          // Filter tokens by selected chain
           const filteredTokens = tokens.filter(token => {
-            const matchesChain = token.data.chain === selectedChain.name || token.data.chainId === selectedChain.id;
-            console.log(`Token ${token.data.symbol}: chain="${token.data.chain}", chainId=${token.data.chainId}, selectedChain="${selectedChain.name}", selectedChainId=${selectedChain.id}, matches=${matchesChain}`);
+            const matchesChain = token.data.chain === selectedChain.name || 
+                                token.data.chainId === selectedChain.id;
             return matchesChain;
           });
           
           console.log('Filtered tokens for', selectedChain.name, ':', filteredTokens.length, 'tokens');
+          
+          if (filteredTokens.length === 0) {
+            console.warn('No tokens found for chain:', selectedChain.name);
+            setError(`No tokens available for ${selectedChain.name}`);
+            setTokenBalances([]);
+            return;
+          }
           
           const transformedTokens = filteredTokens.map((token) => ({
             name: token.data.name,
@@ -61,7 +78,7 @@ const SideDrawer = ({ open, onClose }) => {
             address: token.address,
             balance: "0.00", // Default balance
             image: token.data.uri,
-            uri: token.data.uri, // Keep both for compatibility
+            uri: token.data.uri,
             decimals: token.data.decimals,
             chain: token.data.chain,
             chainId: token.data.chainId,
@@ -69,13 +86,14 @@ const SideDrawer = ({ open, onClose }) => {
             ticker: token.data.symbol
           }));
 
-          console.log('Transformed tokens:', transformedTokens);
           setTokenBalances(transformedTokens);
+          console.log('Transformed tokens:', transformedTokens);
         } else {
           throw new Error("Failed to fetch tokens from backend");
         }
       } catch (err) {
-        console.error("Error fetching tokens:", err.message);
+        console.error("Error fetching tokens:", err);
+        setError(err.message);
         setTokenBalances([]);
       } finally {
         setLoading(false);
@@ -83,7 +101,7 @@ const SideDrawer = ({ open, onClose }) => {
     };
 
     fetchTokenBalances();
-  }, [address, selectedChain]); // Refetch when address or selected chain changes
+  }, [address, selectedChain]);
 
   useEffect(() => {
     if (!window.location.pathname.includes("/liquidity")) {
@@ -92,55 +110,74 @@ const SideDrawer = ({ open, onClose }) => {
     dispatch(getActivity());
   }, [address]);
 
-  // Fetch balances periodically
+  // Fetch balances for tokens
   useEffect(() => {
-    if (!address || tokenBalances.length === 0 || !selectedChain) return;
+    if (!address || tokenBalances.length === 0 || !selectedChain) {
+      console.log('Skipping balance fetch:', { 
+        hasAddress: !!address, 
+        tokenCount: tokenBalances.length, 
+        hasChain: !!selectedChain 
+      });
+      return;
+    }
 
     const fetchBalances = async () => {
+      setBalanceLoading(true);
       try {
         console.log('Fetching balances for:', tokenBalances.length, 'tokens on chain:', selectedChain.name);
+        console.log('Wallet address:', address);
         
-        // Try to fetch balances from backend first
-        const response = await axiosMain.post('/api/v1/token/get-balances', {
+        const requestPayload = {
           address,
           tokens: tokenBalances.map(token => ({
             address: token.address,
             symbol: token.symbol,
-            chainId: selectedChain.id, // Use selected chain ID
+            chainId: selectedChain.id,
             decimals: token.decimals
           }))
-        });
+        };
+        
+        console.log('Balance request payload:', requestPayload);
+        
+        const response = await axiosMain.post('/api/v1/token/get-balances', requestPayload);
+        console.log('Balances response:', response.data);
 
-        console.log('Balance response:', response.data);
-
-        if (response.data && response.data.isSuccess) {
+        if (response.data && response.data.isSuccess && response.data.data) {
           const balances = response.data.data;
           console.log('Received balances:', balances);
+          
           const updatedTokens = tokenBalances.map(token => {
             const balance = balances[token.address];
+            const formattedBalance = balance ? parseFloat(balance).toFixed(4) : "0.00";
+            console.log(`Token ${token.symbol}: ${formattedBalance}`);
             return {
               ...token,
-              balance: balance || "0.00"
+              balance: formattedBalance
             };
           });
-          console.log('Updated tokens with balances:', updatedTokens);
+          
           setTokenBalances(updatedTokens);
+          console.log('Updated token balances:', updatedTokens);
         } else {
           console.error('Invalid response from balance endpoint:', response.data);
+          setError('Failed to fetch balances from server');
         }
       } catch (error) {
         console.error('Error fetching balances from backend:', error);
-        // Don't set fallback values, keep current balances
+        setError('Failed to fetch token balances');
+      } finally {
+        setBalanceLoading(false);
       }
     };
 
+    // Fetch balances immediately
     fetchBalances();
     
-    // Set up interval for balance updates (every 30 seconds)
-    const interval = setInterval(fetchBalances, 30000);
+    // Set up interval for balance updates (every 60 seconds)
+    const interval = setInterval(fetchBalances, 60000);
     
     return () => clearInterval(interval);
-  }, [address, tokenBalances.length, selectedChain]);
+  }, [address, selectedChain, tokenBalances.length]);
 
   const result = separateByDate(ActivityData || []);
 
@@ -211,45 +248,93 @@ const SideDrawer = ({ open, onClose }) => {
               key: "1",
               label: "Tokens",
               children: (
-                <List
-                  dataSource={tokenBalances}
-                  loading={loading}
-                  renderItem={(item) => (
-                    <List.Item>
-                      <div className="sideDrawer_tabsTokens">
-                        <div className="sideDrawer_tabsTokens_img">
-                          <img
-                            src={item?.image || item?.uri || getCryptoIcon()}
-                            alt={`${item?.symbol} icon`}
-                            onError={(e) => {
-                              e.target.onerror = null;
-                              e.target.src = getCryptoIcon();
-                            }}
-                            style={{ 
-                              width: '24px', 
-                              height: '24px', 
-                              objectFit: 'contain',
-                              borderRadius: '50%'
-                            }}
-                          />
-                        </div>
-                        <div className="sideDrawer_tabsTokens_text">
-                          <div className="tabsTokens_head">
-                            {item?.name} - {item?.symbol}
-                          </div>
-                          <div className="tabsTokens_bottom">
-                            {item?.balance} {item?.symbol}
-                            {item?.chain && (
-                              <span style={{ color: '#888', fontSize: '12px', marginLeft: '8px' }}>
-                                ({item?.chain})
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </List.Item>
+                <>
+                  {error && (
+                    <div style={{ 
+                      color: '#ff4d4f', 
+                      padding: '10px', 
+                      textAlign: 'center',
+                      fontSize: '14px'
+                    }}>
+                      {error}
+                    </div>
                   )}
-                />
+                  {!address && (
+                    <div style={{ 
+                      color: '#888', 
+                      padding: '20px', 
+                      textAlign: 'center',
+                      fontSize: '14px'
+                    }}>
+                      Please connect your wallet to view tokens
+                    </div>
+                  )}
+                  {address && !selectedChain && (
+                    <div style={{ 
+                      color: '#888', 
+                      padding: '20px', 
+                      textAlign: 'center',
+                      fontSize: '14px'
+                    }}>
+                      Please select a chain to view tokens
+                    </div>
+                  )}
+                  {address && selectedChain && (
+                    <List
+                      dataSource={tokenBalances}
+                      loading={loading || balanceLoading}
+                      locale={{
+                        emptyText: (
+                          <div style={{ 
+                            color: '#888', 
+                            padding: '20px', 
+                            textAlign: 'center',
+                            fontSize: '14px'
+                          }}>
+                            {loading ? 'Loading tokens...' : 'No tokens found for this chain'}
+                          </div>
+                        )
+                      }}
+                      renderItem={(item) => (
+                        <List.Item>
+                          <div className="sideDrawer_tabsTokens">
+                            <div className="sideDrawer_tabsTokens_img">
+                              <img
+                                src={item?.image || item?.uri || getCryptoIcon()}
+                                alt={`${item?.symbol} icon`}
+                                onError={(e) => {
+                                  e.target.onerror = null;
+                                  e.target.src = getCryptoIcon();
+                                }}
+                                style={{ 
+                                  width: '24px', 
+                                  height: '24px', 
+                                  objectFit: 'contain',
+                                  borderRadius: '50%',
+                                  display: 'block'
+                                }}
+                                loading="lazy"
+                              />
+                            </div>
+                            <div className="sideDrawer_tabsTokens_text">
+                              <div className="tabsTokens_head">
+                                {item?.name} - {item?.symbol}
+                              </div>
+                              <div className="tabsTokens_bottom">
+                                {item?.balance} {item?.symbol}
+                                {item?.chain && (
+                                  <span style={{ color: '#888', fontSize: '12px', marginLeft: '8px' }}>
+                                    ({item?.chain})
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </List.Item>
+                      )}
+                    />
+                  )}
+                </>
               ),
             },
             {

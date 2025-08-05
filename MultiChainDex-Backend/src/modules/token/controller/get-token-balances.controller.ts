@@ -8,13 +8,20 @@ export default async function GetTokenBalances(req: Request, res: Response) {
 	// Validate request
 	const error = await requestValidator(GetTokenBalancesDTO, req.body)
 	if (error) {
+		console.error('Validation error:', error);
 		return res.unprocessableEntity({ message: error })
 	}
 
 	const { address, tokens } = req.body
 
-	console.log('GetTokenBalances called with:', { address, tokensCount: tokens.length });
-	console.log('Available RPC URLs:', Object.keys(App.Config.WEB3_PROVIDER_URLS));
+	console.log('GetTokenBalances called for:', tokens.length, 'tokens');
+	console.log('Wallet address:', address);
+	console.log('Chain ID:', tokens[0]?.chainId);
+
+	if (!address || !tokens || tokens.length === 0) {
+		console.error('Invalid request: missing address or tokens');
+		return res.badRequest({ message: 'Address and tokens are required' });
+	}
 
 	try {
 		const balances: { [key: string]: string } = {}
@@ -28,8 +35,14 @@ export default async function GetTokenBalances(req: Request, res: Response) {
 
 				// Get RPC URL for this chain
 				const rpcUrl = App.Config.WEB3_PROVIDER_URLS[token.chainId] || App.Config.WEB3_PROVIDER_URL;
-				console.log(`Using RPC URL: ${rpcUrl}`);
+				console.log(`Using RPC URL for chain ${token.chainId}:`, rpcUrl);
 				
+				if (!rpcUrl) {
+					console.error(`No RPC URL found for chain ID: ${token.chainId}`);
+					balances[token.address] = "0.00";
+					continue;
+				}
+
 				const provider = new ethers.JsonRpcProvider(rpcUrl)
 
 				// Check if it's a native token (ETH, MATIC, BNB, AVAX, etc.)
@@ -37,15 +50,17 @@ export default async function GetTokenBalances(req: Request, res: Response) {
 									token.symbol === 'BNB' || token.symbol === 'AVAX' || 
 									token.symbol === 'ARB' || token.address === '0x0000000000000000000000000000000000000000';
 
+				console.log(`Token ${token.symbol} is native:`, isNativeToken);
+
 				if (isNativeToken) {
 					// For native tokens, get balance from the network
 					console.log(`Fetching native balance for ${token.symbol}`);
 					const nativeBalance = await provider.getBalance(address)
 					balance = ethers.formatEther(nativeBalance)
-					console.log(`Native balance for ${token.symbol}: ${balance}`);
+					console.log(`Native balance for ${token.symbol}:`, balance);
 				} else {
 					// For ERC20 tokens, use balanceOf function
-					console.log(`Fetching ERC20 balance for ${token.symbol} at ${token.address}`);
+					console.log(`Fetching ERC20 balance for ${token.symbol}`);
 					const tokenContract = new ethers.Contract(
 						token.address,
 						[
@@ -63,15 +78,16 @@ export default async function GetTokenBalances(req: Request, res: Response) {
 					try {
 						decimals = await tokenContract.decimals()
 					} catch (e) {
-						// Use provided decimals if contract call fails
+						console.warn(`Failed to get decimals for ${token.symbol}, using provided value:`, token.decimals);
 						decimals = token.decimals || 18
 					}
 					
 					balance = ethers.formatUnits(tokenBalance, decimals)
-					console.log(`ERC20 balance for ${token.symbol}: ${balance} (decimals: ${decimals})`);
+					console.log(`ERC20 balance for ${token.symbol}:`, balance, `(decimals: ${decimals})`);
 				}
 
 				balances[token.address] = parseFloat(balance).toFixed(4)
+				console.log(`Final balance for ${token.symbol}:`, balances[token.address]);
 			} catch (error) {
 				console.error(`Error fetching balance for token ${token.symbol} (${token.address}):`, error)
 				// Return 0.00 on error
@@ -79,7 +95,7 @@ export default async function GetTokenBalances(req: Request, res: Response) {
 			}
 		}
 
-		console.log('Final balances:', balances);
+		console.log('Final balances object:', balances);
 		return res.success({
 			data: balances
 		})

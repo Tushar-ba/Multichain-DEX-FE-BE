@@ -251,8 +251,10 @@ export const SelectTokenModal = ({
                             height={"24px"}
                             style={{ 
                               objectFit: 'contain',
-                              borderRadius: '50%'
+                              borderRadius: '50%',
+                              display: 'block' // Prevent layout shifts
                             }}
+                            loading="lazy" // Add lazy loading
                             onError={(e) => {
                               e.target.onerror = null;
                               e.target.src = getCryptoIcon();
@@ -315,8 +317,10 @@ export const SelectTokenModal = ({
                         height={"24px"}
                         style={{ 
                           objectFit: 'contain',
-                          borderRadius: '50%'
+                          borderRadius: '50%',
+                          display: 'block' // Prevent layout shifts
                         }}
+                        loading="lazy" // Add lazy loading
                         onError={(e) => {
                           e.target.onerror = null;
                           e.target.src = getCryptoIcon();
